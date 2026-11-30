@@ -606,21 +606,34 @@ h1 em, h2 em {
     color: #e8bd78;
 }
 
+
 /* Footer */
 
 footer {
-    border-top: 1px solid var(--line);
-    padding: 35px 8%;
+    background: #44352d;
+    color: #fff8ee;
+    padding: 40px 8%;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 20px;
-    color: var(--muted);
-    font-size: 12px;
+    gap: 25px;
+    border-top: 1px solid #796d60;
+    font-size: 13px;
 }
 
 footer .logo {
-    color: var(--ink);
+    color: #fff8ee;
+}
+
+footer .logo img {
+    height: 55px;
+    width: auto;
+    object-fit: contain;
+}
+
+footer span {
+    color: #e9ddcf;
+    line-height: 1.7;
 }
 
 /* Dashboard */

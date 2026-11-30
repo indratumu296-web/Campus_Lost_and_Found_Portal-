@@ -1,29 +1,55 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Admin Dashboard | Campus Lost & Found</title>
-  <link rel="stylesheet" href="styles.css">
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin Dashboard | Foundry</title><link rel="stylesheet" href="styles.css">
+  <style>
+    body.admin-page{background:#fffaf4;min-height:100vh}.admin-wrap{max-width:1240px;margin:0 auto;padding:36px 5% 70px}
+    .admin-head{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:28px}.admin-head h1{font-size:clamp(34px,5vw,54px);margin:8px 0}.admin-head p{color:var(--muted);margin:0}.admin-actions{display:flex;gap:10px;flex-wrap:wrap}
+    .admin-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:25px 0 32px}.admin-stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px}.admin-stat span{display:block;color:var(--muted);font-size:12px;margin-bottom:8px}.admin-stat strong{font-size:30px}
+    .admin-tabs{display:flex;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-bottom:20px}.admin-tab{border:0;background:transparent;padding:13px 17px;color:var(--muted);font-weight:700;border-bottom:3px solid transparent}.admin-tab.active{color:var(--ink);border-color:#b88752}
+    .admin-panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px;overflow:hidden}.admin-panel h2{font-size:26px;margin-bottom:16px}.admin-table-wrap{overflow-x:auto}.admin-table{width:100%;border-collapse:collapse;min-width:650px;font-size:13px}.admin-table th,.admin-table td{text-align:left;padding:13px 12px;border-bottom:1px solid var(--line);vertical-align:middle}.admin-table th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.7px;background:#fffaf4}.admin-table select{padding:8px;border:1px solid var(--line);border-radius:6px;background:#fff}.admin-table .btn{padding:8px 11px;margin:2px}.admin-message{margin:12px 0;color:#805a35;font-size:13px;min-height:20px}.admin-empty{padding:25px;text-align:center;color:var(--muted)}.pill{display:inline-block;padding:5px 9px;border-radius:20px;background:#f4eadc;font-size:11px;text-transform:capitalize}
+    #editItemDialog{border:0;border-radius:14px;padding:28px;width:min(560px,calc(100% - 24px));max-height:90vh;overflow:auto;color:var(--ink);box-shadow:0 20px 80px #0004}#editItemDialog::backdrop{background:#2b211bb0}#editItemDialog .form label{display:grid;gap:6px;font-size:13px;font-weight:600}#editItemDialog .form input,#editItemDialog .form select,#editItemDialog .form textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:6px;background:#fff}#editItemDialog .form textarea{min-height:90px}#editItemDialog .close{cursor:pointer}
+    @media(max-width:800px){.admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:480px){.admin-stats{grid-template-columns:1fr 1fr}.admin-stat{padding:14px}.admin-stat strong{font-size:24px}.admin-wrap{padding:25px 4%}}
+  </style>
 </head>
-<body>
-  <main style="max-width:1100px;margin:40px auto;padding:20px">
-    <h1>Campus Lost & Found — Admin Dashboard</h1>
-    <p>Manage items, users and claims.</p>
-
-    <section>
-      <h2>Dashboard Statistics</h2>
-      <div id="stats">Loading statistics...</div>
+<body class="admin-page">
+  <header class="topbar"><a href="/" class="logo"><img src="/saiUlogo.jpg" alt="Sai University Logo" class="logo-image"></a><nav><a href="/">Back to website</a></nav><div class="nav-actions"><span id="adminName"></span><button class="btn outline" id="logoutBtn">Log out</button></div></header>
+  <main class="admin-wrap">
+    <div class="admin-head"><div><span class="kicker">FOUNDRY CONTROL CENTER</span><h1>Admin <em>dashboard.</em></h1><p>Monitor reports, manage students and review claims.</p></div><div class="admin-actions"><button class="btn outline" id="refreshBtn">↻ Refresh data</button><a class="btn primary" href="/">View website</a></div></div>
+    <div id="stats" class="admin-stats"><div class="admin-stat">Loading dashboard...</div></div>
+    <div class="admin-tabs" role="tablist"><button class="admin-tab active" data-tab="items">Item reports</button><button class="admin-tab" data-tab="claims">Claims</button><button class="admin-tab" data-tab="users">Students / users</button></div>
+    <section class="admin-panel">
+      <div id="itemsPanel"><h2>All item reports</h2><div id="itemsTable" class="admin-table-wrap">Loading items...</div></div>
+      <div id="claimsPanel" class="hidden"><h2>Claim requests</h2><div id="claimsTable" class="admin-table-wrap">Loading claims...</div></div>
+      <div id="usersPanel" class="hidden"><h2>Registered users</h2><div id="usersTable" class="admin-table-wrap">Loading users...</div></div>
     </section>
-
-    <section>
-      <h2>Student Claims</h2>
-      <div id="claims">Loading claims...</div>
-    </section>
-
-    <p id="message" role="status"></p>
-  </main>
-
-  <script src="admin.js"></script>
-</body>
-</html>
+    <dialog id="editItemDialog">
+      <div class="modal-head">
+        <div><span class="kicker">ITEM MANAGEMENT</span><h2>Edit item report</h2></div>
+        <button type="button" class="close" id="closeEditDialog" aria-label="Close">×</button>
+      </div>
+      <form id="editItemForm" class="form">
+        <input type="hidden" id="editItemId">
+        <label>Item name<input id="editName" name="name" maxlength="120" required></label>
+        <label>Category
+          <select id="editCategory" name="category" required>
+            <option>Electronics</option><option>Accessories</option><option>Documents</option><option>Clothing</option><option>Books</option><option>Keys</option><option>Other</option>
+          </select>
+        </label>
+        <label>Description<textarea id="editDescription" name="description" maxlength="2000" required></textarea></label>
+        <label>Location<input id="editLocation" name="location" maxlength="120" required></label>
+        <label>Date<input id="editDate" name="date" type="date" required></label>
+        <label>Report type
+          <select id="editType" name="type" required><option value="lost">Lost</option><option value="found">Found</option></select>
+        </label>
+        <label>Status
+          <select id="editStatus" name="status" required><option value="open">Open</option><option value="claimed">Claimed</option><option value="resolved">Resolved</option></select>
+        </label>
+        <p id="editItemError" class="admin-message" role="alert"></p>
+        <button class="btn primary" type="submit">Save changes</button>
+      </form>
+    </dialog>
+<p id="message" class="admin-message" role="status" aria-live="polite"></p>
+  </main><script src="admin.js"></script>
+</body></html>
